@@ -4,7 +4,7 @@ import { wgs84ToGcj02 } from '../utils/coordTransform'
 
 const MENU_WIDTH = 188
 const MENU_HEIGHT = 160
-const MENU_STAY_DURATION = 2000
+const MENU_STAY_DURATION = 3000
 
 /**
  * 地图右键菜单：维护菜单位置与目标 GCJ-02 坐标，并把"设为起点/终点"委托给上层。

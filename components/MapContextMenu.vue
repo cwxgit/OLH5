@@ -12,6 +12,7 @@
 		<view class="route-context-action" @click="emit('show-current-weather')">实时天气</view>
 		<view class="route-context-action" @click="emit('show-forecast-weather')">预报天气</view>
 		<view class="route-context-action" @click="emit('show-aqi')">空气质量指数</view>
+		<view class="route-context-action" @click="emit('share-coordinate')">分享此坐标</view>
 	</view>
 </template>
 
@@ -22,7 +23,8 @@ defineProps({
 	top: { type: Number, default: 0 },
 	coordinateLabel: { type: String, default: '' }
 })
-const emit = defineEmits(['select-endpoint', 'show-current-weather', 'show-forecast-weather', 'show-aqi'])
+const emit = defineEmits(['select-endpoint', 'show-current-weather', 'show-forecast-weather', 'show-aqi', 'share-coordinate'])
+
 </script>
 
 <style>

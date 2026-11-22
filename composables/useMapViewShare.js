@@ -106,8 +106,50 @@ export function useMapViewShare({
 		}
 	}
 
+	// 分享右键菜单选中的坐标：coordinate 为 [经度, 纬度]，coordType 标注坐标系（gcj02/wgs84）
+	async function shareCoordinate(coordinate, coordType = 'gcj02') {
+		if (!mapRef.value || !viewRef.value || typeof window === 'undefined') {
+			uni.showToast({ title: '地图尚未准备好，暂时无法分享', icon: 'none' })
+			return
+		}
+
+		const [longitude, latitude] = Array.isArray(coordinate) ? coordinate : []
+		const zoom = viewRef.value.getZoom()
+		if (!Number.isFinite(longitude) || !Number.isFinite(latitude) || !Number.isFinite(zoom)) {
+			uni.showToast({ title: '无法读取右键坐标，暂时无法分享', icon: 'none' })
+			return
+		}
+
+		const url = new URL(window.location.href)
+		url.searchParams.set('mapLng', longitude.toFixed(6))
+		url.searchParams.set('mapLat', latitude.toFixed(6))
+		// 写入坐标系参数，确保 getSharedMapState 还原时按正确格式转换（gcj02 会先转 wgs84）
+		if (coordType === 'gcj02') {
+			url.searchParams.set('mapCoord', 'gcj02')
+		} else {
+			url.searchParams.delete('mapCoord')
+		}
+		url.searchParams.set('mapZoom', zoom.toFixed(2))
+		url.searchParams.set('mapLayer', activeLayerKey.value)
+
+		try {
+			await new Promise((resolve, reject) => {
+				uni.setClipboardData({
+					data: url.toString(),
+					success: resolve,
+					fail: reject
+				})
+			})
+			uni.showToast({ title: '坐标链接已复制', icon: 'none' })
+		} catch (error) {
+			console.warn('复制坐标分享链接失败', error)
+			uni.showToast({ title: '复制失败，请检查剪贴板权限', icon: 'none' })
+		}
+	}
+
 	return {
 		getSharedMapState,
-		shareMapView
+		shareMapView,
+		shareCoordinate
 	}
 }

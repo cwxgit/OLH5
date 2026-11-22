@@ -12,7 +12,6 @@
 					<view class="hero-actions">
 						<button class="geo-button" @click="locateMe">{{ geoButtonText }}</button>
 						<button v-if="hasLocated" class="ghost-button" @click="recenterToUser">回到我的位置</button>
-						<button class="ghost-button" @click="shareMapView">分享</button>
 						<view class="link-actions">
 							<text class="link-action" @click="openLink(loginUrl)">登录</text>
 							<text class="link-action" @click="openLink(registerUrl)">注册</text>
@@ -327,6 +326,7 @@
 					@show-current-weather="showCurrentWeather"
 					@show-forecast-weather="showForecastWeather"
 					@show-aqi="showAqiPanel"
+					@share-coordinate="handleShareContextMenuCoordinate"
 				/>
 			</view>
 		</view>
@@ -574,7 +574,7 @@ const {
 	closeRouteContextMenu
 })
 
-const { getSharedMapState, shareMapView } = useMapViewShare({
+const { getSharedMapState, shareCoordinate } = useMapViewShare({
 	mapRef,
 	viewRef,
 	activeLayerKey,
@@ -590,6 +590,12 @@ const { getSharedMapState, shareMapView } = useMapViewShare({
 		fallbackLayerKey: 'tengxun'
 	}
 })
+
+// 分享右键菜单选中的坐标：routeContextMenu.lng/lat 为 GCJ-02，需告知 shareCoordinate 坐标系格式
+function handleShareContextMenuCoordinate() {
+	shareCoordinate([routeContextMenu.lng, routeContextMenu.lat], 'gcj02')
+	closeRouteContextMenu(true)
+}
 
 const {
 	handleHistoryDateChange,
