@@ -306,6 +306,22 @@
 					:coordinate-label="aqiPanel.coordinateLabel"
 					@close="closeAqiPanel"
 				/>
+				<FloodFlowPanel
+					:visible="floodPanel.visible"
+					:loading="floodPanel.loading"
+					:error="floodPanel.error"
+					:flood="floodPanel.flood"
+					:coordinate-label="floodPanel.coordinateLabel"
+					@close="closeFloodPanel"
+				/>
+				<SolarRadiationPanel
+					:visible="solarPanel.visible"
+					:loading="solarPanel.loading"
+					:error="solarPanel.error"
+					:solar="solarPanel.solar"
+					:coordinate-label="solarPanel.coordinateLabel"
+					@close="closeSolarPanel"
+				/>
 
 				<MapLayerPanel
 					:layers="layerConfigs"
@@ -323,9 +339,11 @@
 					:top="routeContextMenu.top"
 					:coordinate-label="routeContextMenu.coordinateLabel"
 					@select-endpoint="setMapRouteEndpoint"
-					@show-current-weather="showCurrentWeather"
-					@show-forecast-weather="showForecastWeather"
-					@show-aqi="showAqiPanel"
+					@show-current-weather="handleShowCurrentWeather"
+					@show-forecast-weather="handleShowForecastWeather"
+					@show-aqi="handleShowAqi"
+					@show-flood-flow="showFloodFlow"
+					@show-solar-radiation="showSolarRadiation"
 					@share-coordinate="handleShareContextMenuCoordinate"
 				/>
 			</view>
@@ -337,6 +355,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import MapContextMenu from '../../components/MapContextMenu.vue'
 import AirQualityPanel from '../../components/AirQualityPanel.vue'
+import FloodFlowPanel from '../../components/FloodFlowPanel.vue'
+import SolarRadiationPanel from '../../components/SolarRadiationPanel.vue'
 
 import MapLayerPanel from '../../components/MapLayerPanel.vue'
 import MeasurementTools from '../../components/MeasurementTools.vue'
@@ -361,6 +381,7 @@ import { useScreenWakeLock } from '../../composables/useScreenWakeLock'
 import { usePlaceSearch } from '../../composables/usePlaceSearch'
 import { useMapContextMenu } from '../../composables/useMapContextMenu'
 import { useWeatherAqi } from '../../composables/useWeatherAqi'
+import { useFloodSolar } from '../../composables/useFloodSolar'
 import { useMapViewShare } from '../../composables/useMapViewShare'
 import { buildBaseLayers, buildRainViewerLayers, buildAirQualityLayers, refreshRainViewerLayer } from '../../utils/mapLayers'
 import { loginUrl, registerUrl, resolveAppUrl } from '../../utils/positionApi'
@@ -417,6 +438,8 @@ let rainViewerRefreshTimer = null
 let rainViewerRequestId = 0
 let rainViewerHasFrame = false
 
+// coordType 表示底图瓦片使用的坐标基准：
+// 腾讯 / 高德为 GCJ-02；OSM / Google / ArcGIS / NASA 为 WGS-84（EPSG:4326）
 const layerConfigs = reactive([
 	{ key: 'tengxun', label: 'Tengxun', coordType: 'gcj02', coordLabel: 'gcj02', note: '', disabled: false },
 	{ key: 'osm', label: 'OSM', coordType: 'wgs84', coordLabel: 'wgs84', note: '需翻墙', disabled: false },
@@ -573,6 +596,42 @@ const {
 	routeContextMenu,
 	closeRouteContextMenu
 })
+
+const {
+	floodPanel,
+	solarPanel,
+	showFloodFlow,
+	showSolarRadiation,
+	closeFloodPanel,
+	closeSolarPanel,
+	cancelPendingFloodSolarRequests
+} = useFloodSolar({
+	routeContextMenu,
+	closeRouteContextMenu,
+	closeOtherPanels: () => {
+		closeWeatherPanel()
+		closeAqiPanel()
+	}
+})
+
+// 四类详情面板互斥：打开天气 / 空气质量前先关闭洪水流量与太阳辐照面板
+function handleShowCurrentWeather() {
+	closeFloodPanel()
+	closeSolarPanel()
+	return showCurrentWeather()
+}
+
+function handleShowForecastWeather() {
+	closeFloodPanel()
+	closeSolarPanel()
+	return showForecastWeather()
+}
+
+function handleShowAqi() {
+	closeFloodPanel()
+	closeSolarPanel()
+	return showAqiPanel()
+}
 
 const { getSharedMapState, shareCoordinate } = useMapViewShare({
 	mapRef,
@@ -974,6 +1033,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
 	cancelPendingWeatherAqiRequests()
+	cancelPendingFloodSolarRequests()
 	rainViewerRequestId += 1
 	if (rainViewerRefreshTimer !== null) {
 		clearInterval(rainViewerRefreshTimer)

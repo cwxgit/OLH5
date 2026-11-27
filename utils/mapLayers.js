@@ -82,7 +82,8 @@ export function buildRainViewerLayers() {
 export function buildAirQualityLayers() {
 	const layer = new TileLayer({
 		source: new XYZ({
-			url: `${positionApiBaseUrl}/admin/position/aqi?layer=usepa-pm25&z={z}&x={x}&y={y}`,
+			// 后端只注册了 /admin/weather/aqi（瓦片代理模式），WAQI 瓦片本身采用 WGS-84 Web Mercator
+			url: `${positionApiBaseUrl}/admin/weather/aqi?layer=usepa-pm25&z={z}&x={x}&y={y}`,
 			crossOrigin: 'anonymous',
 			maxZoom: WAQI_MAX_ZOOM,
 			attributions: '<a href="https://aqicn.org/" target="_blank" rel="noopener noreferrer">Air quality data by WAQI (aqicn.org)</a>'

@@ -1,3 +1,14 @@
+/**
+ * 坐标系约定（务必区分，二者不可混用）：
+ * - WGS-84：GPS 原始坐标，地理坐标系 EPSG:4326。
+ *   注意正确写法是 WGS84（常被误写为 “WGS85”）。
+ *   Open-Meteo（Flood API / GloFAS、卫星辐射）、NOAA、WAQI、OSM / Google / ArcGIS /
+ *   NASA GIBS 等国际数据源均使用 WGS-84，请求时必须传 WGS-84，不能传 GCJ-02。
+ * - GCJ-02：中国大陆加密坐标（火星坐标系）。
+ *   腾讯地图、高德地图的底图与 WebService（逆地理、路线、天气）使用 GCJ-02。
+ *
+ * 在使用 Open-Meteo / NOAA 等 WGS-84 数据源之前，必须先用 gcj02ToWgs84 转换。
+ */
 const PI = Math.PI
 const AXIS = 6378245.0
 const OFFSET = 0.00669342162296594323

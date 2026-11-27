@@ -56,6 +56,9 @@ export function getReverseGeocodeUrl(latitude, longitude) {
 	return `${positionApiBaseUrl}/admin/position/reverse?${parameters.toString()}`
 }
 
+/**
+ * 腾讯地图天气 WebService 使用 GCJ-02，传入右键菜单中的 GCJ-02 坐标。
+ */
 export function getCurrentWeatherUrl(latitude, longitude, type = 'now') {
 	const parameters = new URLSearchParams({
 		lat: String(latitude),
@@ -65,12 +68,37 @@ export function getCurrentWeatherUrl(latitude, longitude, type = 'now') {
 	return `${positionApiBaseUrl}/admin/weather/current?${parameters.toString()}`
 }
 
+/**
+ * WAQI 最近监测站接口使用 WGS-84（EPSG:4326），严禁传 GCJ-02。
+ */
 export function getAirQualityUrl(latitude, longitude) {
 	const parameters = new URLSearchParams({
 		lat: String(latitude),
 		lng: String(longitude)
 	})
-	return `${positionApiBaseUrl}/admin/position/aqi?${parameters.toString()}`
+	return `${positionApiBaseUrl}/admin/weather/aqi?${parameters.toString()}`
+}
+
+/**
+ * Open-Meteo Flood API（GloFAS）使用 WGS-84（EPSG:4326），严禁传 GCJ-02。
+ */
+export function getFloodFlowUrl(latitude, longitude) {
+	const parameters = new URLSearchParams({
+		lat: String(latitude),
+		lng: String(longitude)
+	})
+	return `${positionApiBaseUrl}/admin/weather/flood?${parameters.toString()}`
+}
+
+/**
+ * Open-Meteo Satellite Radiation API 使用 WGS-84（EPSG:4326），严禁传 GCJ-02。
+ */
+export function getSolarRadiationUrl(latitude, longitude) {
+	const parameters = new URLSearchParams({
+		lat: String(latitude),
+		lng: String(longitude)
+	})
+	return `${positionApiBaseUrl}/admin/weather/solar?${parameters.toString()}`
 }
 
 export function request(options) {

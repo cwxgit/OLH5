@@ -3,8 +3,10 @@ import { toLonLat } from 'ol/proj'
 import { wgs84ToGcj02 } from '../utils/coordTransform'
 
 const MENU_WIDTH = 188
-const MENU_HEIGHT = 160
-const MENU_STAY_DURATION = 3000
+// 菜单含“设为起点/终点 + 天气/空气/洪水/辐照/分享”等操作，高度约 300px，
+// 取实测上限防止菜单超出地图下边界。
+const MENU_HEIGHT = 300
+const MENU_STAY_DURATION = 5000
 
 /**
  * 地图右键菜单：维护菜单位置与目标 GCJ-02 坐标，并把"设为起点/终点"委托给上层。
