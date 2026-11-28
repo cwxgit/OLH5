@@ -1,12 +1,14 @@
 import TileLayer from 'ol/layer/Tile'
 import XYZ from 'ol/source/XYZ'
-import OSM from 'ol/source/OSM'
 import { positionApiBaseUrl } from './positionApi'
 
 const RAINVIEWER_METADATA_URL = 'https://api.rainviewer.com/public/weather-maps.json'
 const RAINVIEWER_TILE_HOST = 'https://tilecache.rainviewer.com'
 const RAINVIEWER_MAX_ZOOM = 7
 const WAQI_MAX_ZOOM = 10
+// OSM / Google 卫星影像统一走 oladmin 后端代理：服务端磁盘缓存命中直接返回
+const TILE_PROXY_BASE_URL = `${positionApiBaseUrl}/admin/maps/tiles`
+const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
 
 export function buildBaseLayers() {
 	const tengxun = new TileLayer({
@@ -18,13 +20,23 @@ export function buildBaseLayers() {
 	tengxun.set('role', 'base')
 	tengxun.set('layerKey', 'tengxun')
 
-	const osm = new TileLayer({ source: new OSM(), visible: false })
+	const osm = new TileLayer({
+		source: new XYZ({
+			url: `${TILE_PROXY_BASE_URL}/osm/{z}/{x}/{y}`,
+			crossOrigin: 'anonymous',
+			maxZoom: 19,
+			attributions: OSM_ATTRIBUTION
+		}),
+		visible: false
+	})
 	osm.set('role', 'base')
 	osm.set('layerKey', 'osm')
 
 	const google = new TileLayer({
 		source: new XYZ({
-			url: 'https://mt0.google.com/vt/lyrs=s&hl=en&x={x}&y={y}&z={z}&s=Ga'
+			url: `${TILE_PROXY_BASE_URL}/google/{z}/{x}/{y}`,
+			crossOrigin: 'anonymous',
+			maxZoom: 21
 		}),
 		visible: false
 	})
