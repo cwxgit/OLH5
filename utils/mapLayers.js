@@ -63,7 +63,7 @@ export function buildBaseLayers() {
 
 	const nasa = new TileLayer({
 		source: new XYZ({
-			url: 'https://v.cpxiang.tech/tiles/{z}/{x}/{y}.webp',
+			url: 'https://v.cpxiang.cn/tiles/{z}/{x}/{y}.webp',
 			crossOrigin: 'anonymous',
 			maxZoom: 8
 		}),
