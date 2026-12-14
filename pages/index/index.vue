@@ -298,6 +298,18 @@
 					:coordinate-label="weatherPanel.coordinateLabel"
 					@close="closeWeatherPanel"
 				/>
+				<HistoricalWeatherPanel
+					:visible="historicalPanel.visible"
+					:loading="historicalPanel.loading"
+					:error="historicalPanel.error"
+					:weather="historicalPanel.weather"
+					:coordinate-label="historicalPanel.coordinateLabel"
+					:start-date="historicalPanel.startDate"
+					:end-date="historicalPanel.endDate"
+					@update-date="updateHistoricalDate"
+					@query="loadHistoricalWeather"
+					@close="closeHistoricalWeatherPanel"
+				/>
 				<AirQualityPanel
 					:visible="aqiPanel.visible"
 					:loading="aqiPanel.loading"
@@ -341,6 +353,7 @@
 					@select-endpoint="setMapRouteEndpoint"
 					@show-current-weather="handleShowCurrentWeather"
 					@show-forecast-weather="handleShowForecastWeather"
+					@show-historical-weather="handleShowHistoricalWeather"
 					@show-aqi="handleShowAqi"
 					@show-flood-flow="showFloodFlow"
 					@show-solar-radiation="showSolarRadiation"
@@ -356,6 +369,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'v
 import MapContextMenu from '../../components/MapContextMenu.vue'
 import AirQualityPanel from '../../components/AirQualityPanel.vue'
 import FloodFlowPanel from '../../components/FloodFlowPanel.vue'
+import HistoricalWeatherPanel from '../../components/HistoricalWeatherPanel.vue'
 import SolarRadiationPanel from '../../components/SolarRadiationPanel.vue'
 
 import MapLayerPanel from '../../components/MapLayerPanel.vue'
@@ -381,6 +395,7 @@ import { useScreenWakeLock } from '../../composables/useScreenWakeLock'
 import { usePlaceSearch } from '../../composables/usePlaceSearch'
 import { useMapContextMenu } from '../../composables/useMapContextMenu'
 import { useWeatherAqi } from '../../composables/useWeatherAqi'
+import { useHistoricalWeather } from '../../composables/useHistoricalWeather'
 import { useFloodSolar } from '../../composables/useFloodSolar'
 import { useMapViewShare } from '../../composables/useMapViewShare'
 import { buildBaseLayers, buildRainViewerLayers, buildAirQualityLayers, refreshRainViewerLayer } from '../../utils/mapLayers'
@@ -597,6 +612,7 @@ const {
 	closeRouteContextMenu
 })
 
+let closeHistoricalPanel = () => {}
 const {
 	floodPanel,
 	solarPanel,
@@ -611,25 +627,51 @@ const {
 	closeOtherPanels: () => {
 		closeWeatherPanel()
 		closeAqiPanel()
+		closeHistoricalPanel()
 	}
 })
 
-// 四类详情面板互斥：打开天气 / 空气质量前先关闭洪水流量与太阳辐照面板
+const {
+	historicalPanel,
+	showHistoricalWeather,
+	updateHistoricalDate,
+	loadHistoricalWeather,
+	closeHistoricalWeatherPanel,
+	cancelPendingHistoricalWeatherRequest
+} = useHistoricalWeather({
+	routeContextMenu,
+	closeRouteContextMenu,
+	closeOtherPanels: () => {
+		closeWeatherPanel()
+		closeAqiPanel()
+		closeFloodPanel()
+		closeSolarPanel()
+	}
+})
+closeHistoricalPanel = closeHistoricalWeatherPanel
+
 function handleShowCurrentWeather() {
 	closeFloodPanel()
 	closeSolarPanel()
+	closeHistoricalWeatherPanel()
 	return showCurrentWeather()
 }
 
 function handleShowForecastWeather() {
 	closeFloodPanel()
 	closeSolarPanel()
+	closeHistoricalWeatherPanel()
 	return showForecastWeather()
+}
+
+function handleShowHistoricalWeather() {
+	return showHistoricalWeather()
 }
 
 function handleShowAqi() {
 	closeFloodPanel()
 	closeSolarPanel()
+	closeHistoricalWeatherPanel()
 	return showAqiPanel()
 }
 
@@ -1033,6 +1075,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
 	cancelPendingWeatherAqiRequests()
+	cancelPendingHistoricalWeatherRequest()
 	cancelPendingFloodSolarRequests()
 	rainViewerRequestId += 1
 	if (rainViewerRefreshTimer !== null) {

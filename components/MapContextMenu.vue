@@ -11,6 +11,7 @@
 		<view class="route-context-action" @click="emit('select-endpoint', 'destination')">设为终点</view>
 		<view class="route-context-action" @click="emit('show-current-weather')">实时天气</view>
 		<view class="route-context-action" @click="emit('show-forecast-weather')">预报天气</view>
+		<view class="route-context-action" @click="emit('show-historical-weather')">历史天气</view>
 		<view class="route-context-action" @click="emit('show-aqi')">空气质量指数</view>
 		<view class="route-context-action" @click="emit('show-flood-flow')">河流洪水流量</view>
 		<view class="route-context-action" @click="emit('show-solar-radiation')">太阳净辐照</view>
@@ -29,6 +30,7 @@ const emit = defineEmits([
 	'select-endpoint',
 	'show-current-weather',
 	'show-forecast-weather',
+	'show-historical-weather',
 	'show-aqi',
 	'show-flood-flow',
 	'show-solar-radiation',

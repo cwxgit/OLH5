@@ -101,6 +101,19 @@ export function getSolarRadiationUrl(latitude, longitude) {
 	return `${positionApiBaseUrl}/admin/weather/solar?${parameters.toString()}`
 }
 
+/**
+ * Open-Meteo Historical Weather API uses WGS-84 (EPSG:4326), not GCJ-02.
+ */
+export function getHistoricalWeatherUrl(latitude, longitude, startDate, endDate) {
+	const parameters = new URLSearchParams({
+		lat: String(latitude),
+		lng: String(longitude),
+		start_date: startDate,
+		end_date: endDate
+	})
+	return `${positionApiBaseUrl}/admin/weather/history?${parameters.toString()}`
+}
+
 export function request(options) {
 	return new Promise((resolve, reject) => {
 		uni.request({
