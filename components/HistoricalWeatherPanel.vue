@@ -2,7 +2,7 @@
 	<view v-if="visible" class="historical-weather-panel" @click.stop>
 		<view class="historical-panel-header">
 			<view class="historical-panel-heading">
-				<text class="historical-panel-source">数据来源：Open-Meteo Historical Weather API · ERA5</text>
+				<text class="historical-panel-source">数据来源：Open-Meteo Historical Weather API · IFS 9 km</text>
 				<text class="historical-panel-title">点位历史天气</text>
 				<text class="historical-panel-location">{{ coordinateLabel }}</text>
 			</view>
@@ -48,7 +48,7 @@
 		<view v-else-if="error" class="historical-panel-message historical-panel-error">{{ error }}</view>
 		<view v-else-if="weather">
 			<text class="historical-data-note">
-				ERA5 再分析估算，并非地面站实测 · 数据通常延迟约 5 天 · 时区 {{ weather.timezone || '—' }} · 日期范围最多 31 天
+				IFS 模型历史数据，并非地面站实测 · 约每 6 小时更新 · 时区 {{ weather.timezone || '—' }} · 日期范围最多 31 天
 			</text>
 
 			<view v-if="days.length" class="historical-section">
@@ -79,7 +79,7 @@
 			<view v-if="selectedDayHours.length" class="historical-section">
 				<view class="historical-section-heading">
 					<text class="historical-section-title">{{ selectedDate }} 逐小时变化</text>
-					<text class="historical-section-note">ERA5 · {{ hourlyUnit }}</text>
+					<text class="historical-section-note">IFS 9 km · {{ hourlyUnit }}</text>
 				</view>
 				<view class="historical-chart-metrics">
 					<button
@@ -139,7 +139,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'query', 'update-date'])
 
 const MAX_RANGE_DAYS = 31
-const minDate = '1940-01-01'
+const minDate = '2017-01-01'
 const today = formatDate(new Date())
 const selectedDate = ref('')
 const selectedMetric = ref('temperature')
@@ -156,7 +156,7 @@ const rangeError = computed(() => {
 		return '请选择开始和结束日期'
 	}
 	if (props.startDate < minDate || props.endDate > today) {
-		return '日期须在 1940 年至今'
+		return 'IFS 历史数据日期须在 2017 年至今'
 	}
 	if (props.startDate > props.endDate) {
 		return '开始日期不能晚于结束日期'

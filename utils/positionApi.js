@@ -31,6 +31,10 @@ export function getSubmitPositionUrl() {
 	return `${positionApiBaseUrl}/admin/position/insert`
 }
 
+export function getClientIpLocationUrl() {
+	return `${positionApiBaseUrl}/admin/position/ip-location`
+}
+
 export function getPositionHistoryUrl(start, end) {
 	return `${positionApiBaseUrl}/admin/position/history?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`
 }

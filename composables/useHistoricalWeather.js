@@ -30,8 +30,8 @@ export function useHistoricalWeather({
 		loading: false,
 		error: '',
 		coordinateLabel: '',
-		startDate: shiftDate(today, -12),
-		endDate: shiftDate(today, -6),
+		startDate: shiftDate(today, -7),
+		endDate: shiftDate(today, -1),
 		weather: null
 	})
 	let latitude = null

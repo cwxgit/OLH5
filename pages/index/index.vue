@@ -492,7 +492,9 @@ const {
 	trackingEnabled: locationTrackingEnabled,
 	disableLocationTracking,
 	locateMe,
-	recenterToUser
+	recenterToUser,
+	locateByClientIp,
+	cancelPendingIpLocationRequest
 } = useLocation({
 	markerSourceWgs84,
 	userLocationWgs84,
@@ -1063,17 +1065,22 @@ async function initMap() {
 	renderRoute()
 	renderPlaceSearchMarker()
 	updateLayerAvailability()
-	}
+	return sharedMapState
+}
 
-onMounted(() => {
-	initMap()
+onMounted(async () => {
+	const sharedMapState = await initMap()
 	startPositionTracking()
+	if (!sharedMapState.sharedCoordinate) {
+		void locateByClientIp()
+	}
 	if (typeof document !== 'undefined') {
 		document.addEventListener('visibilitychange', handleVisibilityChange)
 	}
 })
 
 onBeforeUnmount(() => {
+	cancelPendingIpLocationRequest()
 	cancelPendingWeatherAqiRequests()
 	cancelPendingHistoricalWeatherRequest()
 	cancelPendingFloodSolarRequests()

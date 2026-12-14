@@ -1,7 +1,8 @@
 import { ref } from 'vue'
-import { wgs84ToGcj02 } from '../utils/coordTransform'
+import { gcj02ToWgs84, wgs84ToGcj02 } from '../utils/coordTransform'
 import {
 	buildFormBody,
+	getClientIpLocationUrl,
 	getSubmitPositionUrl,
 	request,
 	roundCoord
@@ -23,6 +24,7 @@ export function useLocation({
 	const trackingEnabled = ref(false)
 	let geolocationWatchId = null
 	let historySubmissionPending = false
+	let ipLocationRequestId = 0
 
 	function getUserAgentText() {
 		if (typeof navigator === 'undefined') {
@@ -185,11 +187,71 @@ export function useLocation({
 		renderMarker()
 	}
 
+	async function locateByClientIp() {
+		if (hasLocated.value || !viewRef.value) {
+			return
+		}
+
+		const requestId = ++ipLocationRequestId
+		const center = viewRef.value.getCenter()
+		if (!Array.isArray(center)) {
+			return
+		}
+		const initialCenter = [...center]
+
+		try {
+			const response = await request({
+				url: getClientIpLocationUrl(),
+				method: 'GET'
+			})
+			if (requestId !== ipLocationRequestId || hasLocated.value || !viewRef.value) {
+				return
+			}
+
+			const payload = response.data
+			const location = payload && payload.location
+			if (!payload || payload.success !== true || !location
+				|| location.coordinateSystem !== 'GCJ-02'
+				|| typeof location.lat !== 'number' || !Number.isFinite(location.lat)
+				|| typeof location.lng !== 'number' || !Number.isFinite(location.lng)) {
+				throw new Error(payload && payload.message ? payload.message : 'IP 定位数据格式无效')
+			}
+
+			const currentCenter = viewRef.value.getCenter()
+			if (!Array.isArray(currentCenter)
+				|| Math.abs(currentCenter[0] - initialCenter[0]) > 1
+				|| Math.abs(currentCenter[1] - initialCenter[1]) > 1) {
+				return
+			}
+
+			const [longitude, latitude] = gcj02ToWgs84(location.lng, location.lat)
+			const currentZoom = viewRef.value.getZoom()
+			setMapCenterByWgs84(
+				[longitude, latitude],
+				typeof currentZoom === 'number' ? currentZoom : geoZoom
+			)
+			locationLabel.value = location.address
+				? `IP 估算位置 ${location.address}（非 GPS）`
+				: 'IP 估算位置（非 GPS）'
+		} catch (error) {
+			if (requestId === ipLocationRequestId && !hasLocated.value) {
+				console.warn('IP 定位失败', error)
+				locationLabel.value = 'IP 定位暂不可用'
+			}
+		}
+	}
+
+	function cancelPendingIpLocationRequest() {
+		ipLocationRequestId += 1
+	}
+
 	return {
 		trackingEnabled,
 		startPositionTracking,
 		disableLocationTracking,
 		locateMe,
-		recenterToUser
+		recenterToUser,
+		locateByClientIp,
+		cancelPendingIpLocationRequest
 	}
 }
